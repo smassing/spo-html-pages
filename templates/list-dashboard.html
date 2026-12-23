@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>List Dashboard</title>
+<!--
+  List dashboard starter (SharePoint HTML kit).
+  1. Replace TENANT, SITE, LIST_PATH, and LIST_GUID in the data source block below, using Resource Inspector output.
+  2. Put every internal field name the page uses in "select".
+  3. Edit the CONFIG block in the script.
+  4. Upload to a document library and open in the HTML viewer.
+-->
+<script type="application/json" class="ka-livedata-manifest" id="manifest">[
+{"kind":"list","spItemUrl":"list:https://TENANT.sharepoint.com/sites/SITE/LIST_GUID","webUrl":"https://TENANT.sharepoint.com/sites/SITE","listId":"LIST_GUID","listServerRelativeUrl":"/sites/SITE/Lists/LIST_PATH","select":["ID","Title","Status","Modified"],"top":1000,"label":"Items"}
+]</script>
+<style>
+:root{--ink:#1b2a3d;--muted:#5d6b7c;--line:#dfe5ec;--bg:#f4f6f9;--card:#fff;--brand:#1f4e79;--brand2:#2f6ea6;--ok:#1e7b46;--okbg:#e5f4ea;--bad:#a4262c;--badbg:#fbe9ea;--warn:#8a5a00;--warnbg:#fff3d6;--info:#1f4e79;--infobg:#e6eef7}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#16385a,#2f6ea6);color:#fff;padding:22px 28px}
+header h1{margin:0;font-size:22px;font-weight:600}
+header .sub{opacity:.85;font-size:13px;margin-top:4px}
+header .bar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+header .actions{display:flex;gap:8px}
+header a,header button{font:inherit;cursor:pointer;border-radius:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.5);color:#fff;padding:7px 14px;text-decoration:none}
+main{padding:20px 28px 40px;max-width:1500px;margin:0 auto}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--brand);padding:7px 14px}
+.notice{background:var(--warnbg);color:var(--warn);border:1px solid #f0d99a;border-radius:8px;padding:10px 14px;margin-bottom:16px}
+.error{background:var(--badbg);color:var(--bad);border:1px solid #f1c4c6;border-radius:8px;padding:14px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;text-align:left;color:var(--ink)}
+.kpi:hover,.kpi:focus{box-shadow:0 2px 10px rgba(20,40,70,.12)}
+.kpi .n{font-size:28px;font-weight:600;line-height:1.1;display:block}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.kpi.ok .n{color:var(--ok)}.kpi.bad .n{color:var(--bad)}.kpi.warn .n{color:var(--warn)}.kpi.on{border-color:var(--brand2);box-shadow:0 0 0 2px var(--brand2) inset}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters input,.filters select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.filters input{flex:1;min-width:220px}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:#f8fafc;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:0;border-bottom:1px solid var(--line);white-space:nowrap}
+th button{all:unset;display:block;padding:10px 12px;cursor:pointer;width:100%;box-sizing:border-box}
+th button:focus{outline:2px solid var(--brand2)}
+th.sorted button{color:var(--brand)}
+td{padding:10px 12px;border-bottom:1px solid #eef1f5;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr:focus{background:#f5f9fd;outline:none}
+td.first{font-weight:600}
+.small{color:var(--muted);font-size:12px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-ok{background:var(--okbg);color:var(--ok)}.s-bad{background:var(--badbg);color:var(--bad)}.s-warn{background:var(--warnbg);color:var(--warn)}.s-info{background:var(--infobg);color:var(--info)}
+.tag{display:inline-block;background:#eef2f7;color:#34465a;border-radius:4px;padding:1px 6px;font-size:11.5px;margin:1px 3px 1px 0;white-space:nowrap}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.scrim{position:fixed;inset:0;background:rgba(15,30,50,.35);display:none}
+.panel{position:fixed;top:0;right:0;height:100vh;width:min(520px,100vw);background:#fff;box-shadow:-8px 0 30px rgba(15,30,50,.2);transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column}
+.open .scrim{display:block}.open .panel{transform:none}
+.panel .ph{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.panel .ph h2{margin:0;font-size:18px}
+.panel .pb{padding:18px 22px;overflow:auto;flex:1}
+.panel .pf{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel .pf a{display:inline-block;padding:7px 14px;border-radius:6px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--brand)}
+.panel .pf a.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0}
+dt{color:var(--muted);font-size:12.5px}dd{margin:0;overflow-wrap:anywhere}
+.long{white-space:pre-wrap}
+@media print{header .actions,.filters,.kpis{display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div><h1 id="title"></h1><div class="sub" id="sub">Loading live data...</div></div><div class="actions"><a id="newItem" target="_blank" rel="noopener noreferrer" hidden>New item</a><button id="refresh" type="button">Refresh data</button></div></div></header>
+<main>
+  <div id="msg"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><div class="filters" id="filters"><input id="q" type="search" aria-label="Search" placeholder="Search"><button id="clear" type="button">Clear</button><span class="count" id="count" aria-live="polite"></span></div></div>
+  <div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden>No items match these filters.</div></div>
+</main>
+<div id="drawer"><div class="scrim" id="scrim"></div><aside class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="ph"><div><h2 id="pTitle"></h2><div class="small" id="pSub"></div></div><button id="pClose" type="button">Close</button></div><div class="pb" id="pBody"></div><div class="pf" id="pFoot"></div></aside></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ===== CONFIG: edit this block ===== */
+  var CONFIG = {
+    title: 'Items',
+    /* List address for native forms, ending in a slash.  Write spaces as %20. */
+    listUrl: 'https://TENANT.sharepoint.com/sites/SITE/Lists/LIST_PATH/',
+    /* This page's own address (or the site address if it is the home page).  SharePoint returns here after a form is saved or canceled; form links may open in the same tab. */
+    pageUrl: 'https://TENANT.sharepoint.com/sites/SITE/SitePages/PAGE.html',
+    /* Form pages.  Libraries use Forms/DispForm.aspx, Forms/EditForm.aspx, and Forms/Upload.aspx. */
+    forms: { view: 'DispForm.aspx', edit: 'EditForm.aspx', create: 'NewForm.aspx' },
+    showNewItem: true,
+    /* Field used as the record name in the table and detail panel. */
+    nameField: 'Title',
+    /* Table columns.  Types: text, long, number, date, datetime, bool, multi, chip. */
+    columns: [
+      { field: 'Title', label: 'Title', type: 'text' },
+      { field: 'Status', label: 'Status', type: 'chip' },
+      { field: 'Modified', label: 'Modified', type: 'datetime' }
+    ],
+    /* Detail panel fields.  Leave empty to show every requested field. */
+    details: [],
+    /* Fields searched by the search box. */
+    search: ['Title', 'Status'],
+    /* Drop-down filters built from the values present in the data. */
+    filters: [{ field: 'Status', label: 'All statuses', type: 'text' }],
+    /* Summary tiles: one per value of this field, plus a total.  Leave '' for only the total. */
+    tileField: 'Status',
+    /* Chip and tile colors by value: ok, bad, warn, info. */
+    colors: { Approved: 'ok', Complete: 'ok', Denied: 'bad', Rejected: 'bad', Pending: 'warn', 'Pending Review': 'warn', New: 'info' },
+    sort: { field: 'Modified', dir: -1 }
+  };
+  /* ===== end of CONFIG ===== */
+
+  var SpValue = {
+    bool: function (s) { return s === 'Yes' || s === '1' || s === 'true'; },
+    multi: function (s) { return s ? String(s).split('; ').filter(Boolean) : []; },
+    number: function (s) { if (s === '' || s == null) { return null; } var n = Number(String(s).replace(/,/g, '')); return isNaN(n) ? null : n; },
+    date: function (s) {
+      var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM))?$/i.exec(String(s || '').trim());
+      if (!m) { return null; }
+      var h = m[4] ? Number(m[4]) : 0;
+      if (m[6]) { h = h % 12 + (m[6].toUpperCase() === 'PM' ? 12 : 0); }
+      return new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]), h, m[5] ? Number(m[5]) : 0);
+    }
+  };
+
+  function by(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
+  function color(v) { return 's-' + (CONFIG.colors[v] || 'info'); }
+
+  var records = [], headers = [];
+  var state = { q: '', filters: {}, tile: '', sort: CONFIG.sort.field, dir: CONFIG.sort.dir };
+
+  function sortKey(o, c) {
+    var v = o[c.field];
+    if (c.type === 'date' || c.type === 'datetime') { var d = SpValue.date(v); return d ? d.getTime() : -Infinity; }
+    if (c.type === 'number') { var n = SpValue.number(v); return n == null ? -Infinity : n; }
+    if (c.type === 'multi') { return SpValue.multi(v).length; }
+    return String(v || '').toLowerCase();
+  }
+
+  function display(v, type) {
+    if (v === '' || v == null) { return el('span', 'small', ''); }
+    if (type === 'date' || type === 'datetime') {
+      var d = SpValue.date(v);
+      if (!d) { return el('span', null, v); }
+      return el('span', null, type === 'date' ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }));
+    }
+    if (type === 'bool') { var b = SpValue.bool(v); return el('span', b ? 'yes' : 'no', b ? 'Yes' : 'No'); }
+    if (type === 'multi') { var w = el('span'); SpValue.multi(v).forEach(function (x) { w.appendChild(el('span', 'tag', x)); }); return w; }
+    if (type === 'chip') { return el('span', 'chip ' + color(v), v); }
+    if (type === 'long') { return el('div', 'long', v); }
+    return el('span', null, v);
+  }
+
+  function formHref(kind, id) {
+    if (kind !== 'create' && !/^\d+$/.test(String(id))) { return null; }
+    return CONFIG.listUrl + CONFIG.forms[kind] + '?' + (kind === 'create' ? '' : 'ID=' + id + '&') + 'Source=' + encodeURIComponent(CONFIG.pageUrl);
+  }
+
+  function filtered(ignoreTile) {
+    return records.filter(function (o) {
+      if (state.q && o._hay.indexOf(state.q) < 0) { return false; }
+      for (var f in state.filters) { if (state.filters[f] && o[f] !== state.filters[f]) { return false; } }
+      if (!ignoreTile && state.tile && o[CONFIG.tileField] !== state.tile) { return false; }
+      return true;
+    });
+  }
+
+  function renderTiles() {
+    var box = by('kpis'); box.textContent = '';
+    var base = filtered(true);
+    function tile(n, label, value) {
+      var t = el('button', 'kpi ' + (value ? color(value).replace('s-', '') : '') + (state.tile === value ? ' on' : ''));
+      t.type = 'button';
+      t.appendChild(el('span', 'n', String(n))); t.appendChild(el('span', 'l', label));
+      t.addEventListener('click', function () { state.tile = state.tile === value ? '' : value; render(); });
+      box.appendChild(t);
+    }
+    tile(base.length, 'Total', '');
+    if (!CONFIG.tileField) { return; }
+    var counts = {};
+    base.forEach(function (o) { var v = o[CONFIG.tileField]; if (v) { counts[v] = (counts[v] || 0) + 1; } });
+    Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 7).forEach(function (v) { tile(counts[v], v, v); });
+  }
+
+  function render() {
+    renderTiles();
+    var list = filtered(false);
+    var col = CONFIG.columns.filter(function (c) { return c.field === state.sort; })[0] || CONFIG.columns[0];
+    list.sort(function (a, b) { var x = sortKey(a, col), y = sortKey(b, col); return (x < y ? -1 : x > y ? 1 : 0) * state.dir; });
+    Array.prototype.forEach.call(by('head').children, function (th) {
+      var on = th.dataset.field === col.field;
+      th.className = on ? 'sorted' : '';
+      th.setAttribute('aria-sort', on ? (state.dir > 0 ? 'ascending' : 'descending') : 'none');
+      th.firstChild.textContent = th.dataset.label + (on ? (state.dir > 0 ? ' ▲' : ' ▼') : '');
+    });
+    var tb = by('rows'); tb.textContent = '';
+    list.forEach(function (o) {
+      var tr = el('tr'); tr.tabIndex = 0;
+      CONFIG.columns.forEach(function (c, i) { var td = el('td', i === 0 ? 'first' : null); td.appendChild(display(o[c.field], c.type)); tr.appendChild(td); });
+      tr.addEventListener('click', function () { openPanel(o); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') { openPanel(o); } });
+      tb.appendChild(tr);
+    });
+    by('empty').hidden = list.length > 0;
+    by('count').textContent = list.length + ' of ' + records.length;
+  }
+
+  function openPanel(o) {
+    by('pTitle').textContent = o[CONFIG.nameField] || '(untitled)';
+    by('pSub').textContent = o.ID ? 'Item ' + o.ID : '';
+    var fields = CONFIG.details.length ? CONFIG.details : headers.map(function (h) {
+      var c = CONFIG.columns.filter(function (x) { return x.field === h; })[0];
+      return c || { field: h, label: h.replace(/_x0020_/g, ' '), type: 'text' };
+    });
+    var dl = el('dl');
+    fields.forEach(function (f) { var v = o[f.field]; if (v === '' || v == null) { return; } dl.appendChild(el('dt', null, f.label)); var dd = el('dd'); dd.appendChild(display(v, f.type)); dl.appendChild(dd); });
+    var b = by('pBody'); b.textContent = ''; b.appendChild(dl);
+    var foot = by('pFoot'); foot.textContent = '';
+    [['view', 'View in SharePoint', ''], ['edit', 'Edit in SharePoint', 'primary']].forEach(function (x) {
+      var href = formHref(x[0], o.ID); if (!href) { return; }
+      var a = el('a', x[2], x[1]); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; foot.appendChild(a);
+    });
+    foot.appendChild(el('span', 'small', 'After saving, return here and click Refresh data.'));
+    by('drawer').className = 'open';
+    by('pClose').focus();
+  }
+  function closePanel() { by('drawer').className = ''; }
+
+  function init() {
+    CONFIG.filters.forEach(function (f) {
+      var s = el('select'); s.setAttribute('aria-label', f.label);
+      var all = el('option', null, f.label); all.value = ''; s.appendChild(all);
+      var seen = {}; records.forEach(function (o) { if (o[f.field]) { seen[o[f.field]] = 1; } });
+      Object.keys(seen).sort().forEach(function (v) { var opt = el('option', null, v); opt.value = v; s.appendChild(opt); });
+      s.addEventListener('change', function () { state.filters[f.field] = s.value; render(); });
+      by('filters').insertBefore(s, by('clear'));
+    });
+    by('q').addEventListener('input', function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
+    by('clear').addEventListener('click', function () {
+      state.q = ''; state.filters = {}; state.tile = ''; by('q').value = '';
+      Array.prototype.forEach.call(by('filters').querySelectorAll('select'), function (s) { s.value = ''; });
+      render();
+    });
+    CONFIG.columns.forEach(function (c) {
+      var th = el('th'); th.dataset.field = c.field; th.dataset.label = c.label; th.setAttribute('scope', 'col');
+      var btn = el('button', null, c.label); btn.type = 'button';
+      btn.addEventListener('click', function () { if (state.sort === c.field) { state.dir = -state.dir; } else { state.sort = c.field; state.dir = 1; } render(); });
+      th.appendChild(btn); by('head').appendChild(th);
+    });
+    by('scrim').addEventListener('click', closePanel);
+    by('pClose').addEventListener('click', closePanel);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePanel(); } });
+    render();
+  }
+
+  function load() {
+    document.title = CONFIG.title;
+    by('title').textContent = CONFIG.title;
+    by('refresh').addEventListener('click', function () { window.parent.postMessage({ type: 'ka-html-viewer-refresh' }, '*'); });
+    if (CONFIG.showNewItem) { var n = by('newItem'); n.href = formHref('create'); n.hidden = false; }
+    var source = JSON.parse(by('manifest').textContent)[0];
+    try {
+      if (!window.__LD_RESULTS__) { throw new Error('No live data.  Open this page in the SharePoint HTML viewer.'); }
+      var r = window.__LD_RESULTS__[source.spItemUrl];
+      if (!r) { throw new Error('No data was returned for ' + source.label + '.  Check the data source settings and your access to the list.'); }
+      if (r.error) { throw new Error('SharePoint returned ' + (r.errorCode || 'an error') + ' for ' + source.label + '.'); }
+      if (r.warning) { by('msg').appendChild(el('div', 'notice', String(r.warning))); }
+      var d = JSON.parse(r.content);
+      headers = d.headers;
+      records = d.rows.map(function (row) {
+        var o = {}; d.headers.forEach(function (h, i) { o[h] = row[i] == null ? '' : String(row[i]); });
+        o._hay = CONFIG.search.map(function (f) { return o[f] || ''; }).join(' ').toLowerCase();
+        return o;
+      });
+      by('sub').textContent = records.length + ' items, live from SharePoint, loaded ' + new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+      if (!records.length) { by('msg').appendChild(el('div', 'notice', 'The list returned no items.')); }
+      init();
+    } catch (e) {
+      by('sub').textContent = 'Data unavailable';
+      by('msg').appendChild(el('div', 'error', e.message));
+    }
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

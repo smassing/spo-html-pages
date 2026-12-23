@@ -1,0 +1,6 @@
+{
+    "gitdoc.enabled": true,
+    "gitdoc.autoPush": "off",
+    "gitdoc.autoCommitDelay": 30000,
+    "gitdoc.commitValidationLevel": "warning"
+}

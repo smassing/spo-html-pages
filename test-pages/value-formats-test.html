@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SharePoint HTML Value-Format Test</title>
+<script type="application/json" class="ka-livedata-manifest" id="manifest">[
+{"kind":"list","spItemUrl":"list:https://TENANT.sharepoint.com/sites/SITE/LIST_GUID","webUrl":"https://TENANT.sharepoint.com/sites/SITE","listId":"LIST_GUID","listServerRelativeUrl":"/sites/SITE/Lists/LIST_PATH","select":["ID","Status","Active","Start_x0020_Date","Modified","Author"],"top":1000,"label":"List (no names or free text)"}
+]</script>
+<style>
+body{font:15px system-ui,Segoe UI,sans-serif;color:#203047;background:#f3f6fa;margin:24px}
+section{background:white;border:1px solid #d6dee8;border-radius:12px;padding:20px;margin:16px 0}
+h1{margin:0 0 12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:12px}
+</style>
+</head>
+<body>
+<!-- Replace TENANT, SITE, LIST_GUID, and LIST_PATH.  Put the fields to check in "select" (leave out names and free text).  List Yes/No and choice fields in RAW so their values show as is; everything else is masked. -->
+<h1>Value-Format Test</h1>
+<p>Shows how each field type arrives from live data. No records are displayed. Dates, numbers, and people are reduced to patterns (letters become A, digits become 9). Yes/No and choice values are shown as is because they come from fixed option lists.</p>
+<section><p>Select the report and press Ctrl+C.</p><pre id="report"></pre></section>
+<script>
+(function () {
+  'use strict';
+  var RAW = ['Status', 'Active', 'Attachments'];
+  var log = [];
+  function by(id) { return document.getElementById(id); }
+  function mask(v) { return v.replace(/[A-Za-zÀ-ɏ]+/g, 'A').replace(/\d/g, '9'); }
+  var manifest = JSON.parse(by('manifest').textContent);
+  var results = window.__LD_RESULTS__ || {};
+  log.push('Test page: value formats, ' + new Date().toISOString());
+  log.push('LiveData global: ' + (window.__LD_RESULTS__ ? 'present' : 'missing'));
+  manifest.forEach(function (m) {
+    var r = results[m.spItemUrl];
+    try {
+      if (!r) { throw new Error('Result missing'); }
+      if (r.error) { throw new Error(r.errorCode || 'Host error'); }
+      log.push(m.label + ': format=' + r.format);
+      log.push('Host warning: ' + (r.warning ? String(r.warning) : 'none'));
+      var d = JSON.parse(r.content);
+      log.push('Rows delivered: ' + d.rows.length + ' (requested top ' + m.top + ')');
+      log.push('Headers: ' + d.headers.join(', '));
+      log.push('');
+      d.headers.forEach(function (h, j) {
+        var counts = {}, empty = 0, types = {};
+        d.rows.forEach(function (row) {
+          var v = row[j];
+          types[Array.isArray(v) ? 'array' : (v === null ? 'null' : typeof v)] = true;
+          if (v === null || v === undefined || v === '') { empty++; return; }
+          var s = String(v);
+          var key = RAW.indexOf(h) >= 0 ? s : mask(s);
+          counts[key] = (counts[key] || 0) + 1;
+        });
+        var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+        var mode = RAW.indexOf(h) >= 0 ? 'values' : 'patterns';
+        log.push(h + ' [' + Object.keys(types).join('/') + '; empty=' + empty + '; distinct ' + mode + '=' + keys.length + ']');
+        keys.slice(0, 8).forEach(function (k) { log.push('    ' + JSON.stringify(k) + ' x' + counts[k]); });
+        if (keys.length > 8) { log.push('    ...'); }
+      });
+    } catch (e) {
+      log.push(m.label + ': failed (' + e.message + ')');
+    }
+  });
+  by('report').textContent = log.join('\n');
+})();
+</script>
+</body>
+</html>

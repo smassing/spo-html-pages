@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SharePoint HTML Live-Data Test</title>
+<script type="application/json" class="ka-lib-manifest">["chart.js@2.9.4","mermaid@11.15.0","react@17.0.1"]</script>
+<script type="application/json" class="ka-livedata-manifest" id="manifest">[
+{"kind":"list","spItemUrl":"list:https://TENANT.sharepoint.com/sites/SITE/LIST_GUID","webUrl":"https://TENANT.sharepoint.com/sites/SITE","listId":"LIST_GUID","listServerRelativeUrl":"/sites/SITE/Lists/LIST_PATH","select":["ID","Title","Modified"],"top":15,"label":"List"},
+{"spItemUrl":"https://TENANT.sharepoint.com/_api/v2.0/drives/DRIVE_ID/items/ITEM_ID","fileName":"Workbook.xlsx","label":"Workbook"}
+]</script>
+<style>
+body{font:15px system-ui,Segoe UI,sans-serif;color:#203047;background:#f3f6fa;margin:24px}
+section{background:white;border:1px solid #d6dee8;border-radius:12px;padding:20px;margin:16px 0}
+h1,h2{margin:0 0 12px}h2{font-size:19px}
+button,a{color:#17559a}
+button{padding:9px 14px;background:white;border:1px solid #9aaec4;border-radius:6px;cursor:pointer;margin-right:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f7;padding:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #ddd;text-align:left;padding:6px;vertical-align:top}
+.scroll{overflow-x:auto}canvas{max-width:360px;max-height:160px}
+</style>
+</head>
+<body>
+<!-- Replace TENANT, SITE, LIST_GUID, LIST_PATH, DRIVE_ID, ITEM_ID, and the file name in the data source block, and LIST_URL in the script, using Resource Inspector output. -->
+<h1>SharePoint HTML Live-Data Test</h1>
+<p>Tests live list and workbook data, approved libraries, native form links, refresh, and clipboard in your site.  Record values appear only on this page; the diagnostic report contains structure only.</p>
+<button id="refresh">Refresh live data</button>
+<section><h2>List (First 15 Items)</h2><div id="list" class="scroll"></div>
+<p><a href="https://TENANT.sharepoint.com/sites/SITE/Lists/LIST_PATH/NewForm.aspx" target="_blank" rel="noopener noreferrer">Open native new-item form (do not save)</a></p><p id="forms"></p></section>
+<section><h2>Workbook (First Sheet, First 15 Rows)</h2><div id="excel" class="scroll"></div></section>
+<section><h2>Library and Sandbox Checks</h2><div id="libs"></div><canvas id="chart" width="360" height="160"></canvas><div id="react"></div><div id="mermaid"></div></section>
+<section><h2>Diagnostic Report</h2><p>Contains no record or cell values. Use the button, or select the text and press Ctrl+C.</p>
+<button id="copy">Copy report (clipboard test)</button><span id="copystate"></span><pre id="report"></pre></section>
+<script>
+(function () {
+  'use strict';
+  var LIST_URL = 'https://TENANT.sharepoint.com/sites/SITE/Lists/LIST_PATH/';
+  var log = [];
+  function by(id) { return document.getElementById(id); }
+  function add(p, t, s) { var e = document.createElement(t); if (s != null) { e.textContent = s; } p.appendChild(e); return e; }
+  function report() { by('report').textContent = log.join('\n'); }
+  function table(p, headers, rows) {
+    var t = add(p, 'table'), tr = add(t, 'tr');
+    headers.forEach(function (h) { add(tr, 'th', h); });
+    rows.forEach(function (r) { var row = add(t, 'tr'); r.forEach(function (v) { add(row, 'td', v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v))); }); });
+  }
+  function shape(v) {
+    if (v === null || v === undefined) { return 'empty'; }
+    if (Array.isArray(v)) { return 'array(' + v.length + ')'; }
+    if (typeof v === 'object') { return 'object{' + Object.keys(v).join(',') + '}'; }
+    if (typeof v === 'string') {
+      if (/^\d{4}-\d{2}-\d{2}T/.test(v)) { return 'string(ISO date)'; }
+      if (v.indexOf(';#') >= 0) { return 'string(;# delimited)'; }
+      return 'string';
+    }
+    return typeof v;
+  }
+  function csv(s) {
+    var rows = [], row = [], v = '', q = false;
+    for (var i = 0; i < s.length; i++) {
+      var c = s[i];
+      if (c === '"') { if (q && s[i + 1] === '"') { v += '"'; i++; } else { q = !q; } }
+      else if (!q && c === ',') { row.push(v); v = ''; }
+      else if (!q && (c === '\n' || c === '\r')) { if (c === '\r' && s[i + 1] === '\n') { i++; } row.push(v); rows.push(row); row = []; v = ''; }
+      else { v += c; }
+    }
+    if (v || row.length) { row.push(v); rows.push(row); }
+    return rows;
+  }
+
+  var manifest = JSON.parse(by('manifest').textContent);
+  var results = window.__LD_RESULTS__ || {};
+  log.push('Test page: live data, ' + new Date().toISOString());
+  log.push('LiveData global: ' + (window.__LD_RESULTS__ ? 'present' : 'missing'));
+
+  manifest.forEach(function (m, i) {
+    var p = by(i ? 'excel' : 'list'), r = results[m.spItemUrl];
+    try {
+      if (!r) { throw new Error('Result missing'); }
+      if (r.error) { throw new Error(r.errorCode || 'Host error'); }
+      log.push(m.label + ': format=' + r.format + (r.warning ? ' (host warning: ' + String(r.warning).slice(0, 120) + ')' : ''));
+      if (r.warning) { add(p, 'p', 'Host reported a warning.'); }
+      if (i === 0) {
+        var d = JSON.parse(r.content);
+        log.push('List headers: ' + d.headers.join(', ') + '; rows=' + d.rows.length);
+        if (d.rows.length) { log.push('List value shapes (row 1): ' + d.headers.map(function (h, j) { return h + '=' + shape(d.rows[0][j]); }).join('; ')); }
+        table(p, d.headers, d.rows);
+        var idx = d.headers.indexOf('ID');
+        var id = idx >= 0 && d.rows.length ? String(d.rows[0][idx]) : '';
+        if (/^\d+$/.test(id)) {
+          ['DispForm', 'EditForm'].forEach(function (f) {
+            var a = add(by('forms'), 'a', f + ' for first item');
+            a.href = LIST_URL + f + '.aspx?ID=' + id;
+            a.target = '_blank'; a.rel = 'noopener noreferrer';
+            add(by('forms'), 'span', '   ');
+          });
+        }
+      } else {
+        var re = /<sheet name="([^"]*)">\s*([\s\S]*?)<\/sheet>/g, mm, sheets = [];
+        while ((mm = re.exec(r.content)) !== null) { sheets.push({ name: mm[1], rows: csv(mm[2]) }); }
+        log.push('Workbook content length: ' + r.content.length + ' characters');
+        if (!sheets.length) { log.push('Workbook: no <sheet name> blocks found; first 80 characters of structure: ' + r.content.slice(0, 80).replace(/[^<>\/="a-zA-Z ]/g, '.')); throw new Error('No sheet blocks found'); }
+        sheets.forEach(function (s) {
+          var cols = s.rows.reduce(function (n, row) { return Math.max(n, row.length); }, 0);
+          log.push('Sheet "' + s.name + '": rows=' + s.rows.length + '; max columns=' + cols);
+        });
+        var first = sheets[0], w = Math.min(8, first.rows.reduce(function (n, row) { return Math.max(n, row.length); }, 0));
+        var heads = []; for (var k = 0; k < w; k++) { heads.push(String.fromCharCode(65 + k)); }
+        add(p, 'p', 'Sheet: ' + first.name);
+        table(p, heads, first.rows.slice(0, 15).map(function (row) { return heads.map(function (_, j) { return row[j] || ''; }); }));
+      }
+    } catch (e) {
+      add(p, 'p', 'Test failed: ' + e.message);
+      log.push(m.label + ': failed (' + e.message + ')');
+    }
+  });
+
+  function test(name, fn) {
+    try { fn(); log.push(name + ': PASS'); add(by('libs'), 'p', name + ': PASS'); }
+    catch (e) { log.push(name + ': FAIL (' + e.message + ')'); add(by('libs'), 'p', name + ': FAIL'); }
+  }
+  test('Chart.js', function () { new Chart(by('chart').getContext('2d'), { type: 'bar', data: { labels: ['A', 'B', 'C'], datasets: [{ data: [2, 4, 3], backgroundColor: '#3677a8' }] }, options: { responsive: false, legend: { display: false } } }); });
+  test('React + ReactDOM', function () { ReactDOM.render(React.createElement('strong', null, 'React rendered'), by('react')); });
+  try {
+    if (!window.mermaid) { throw new Error('missing'); }
+    mermaid.initialize({ startOnLoad: false });
+    Promise.resolve(mermaid.render('labdiagram', 'graph LR; A-->B')).then(function (r) { by('mermaid').innerHTML = r.svg; log.push('Mermaid: PASS'); report(); }).catch(function () { log.push('Mermaid: FAIL'); report(); });
+  } catch (e) { log.push('Mermaid: FAIL (' + e.message + ')'); }
+  ['localStorage', 'sessionStorage'].forEach(function (k) { try { void window[k].length; log.push(k + ': accessible'); } catch (e) { log.push(k + ': blocked'); } });
+  log.push('Clipboard API: ' + (navigator.clipboard ? 'present' : 'missing'));
+
+  by('refresh').addEventListener('click', function () { window.parent.postMessage({ type: 'ka-html-viewer-refresh' }, '*'); });
+  by('copy').addEventListener('click', function () {
+    var text = by('report').textContent;
+    if (!navigator.clipboard) { by('copystate').textContent = 'Clipboard API missing'; return; }
+    navigator.clipboard.writeText(text).then(function () { by('copystate').textContent = 'Copied: clipboard write works'; log.push('Clipboard write: PASS'); report(); })
+      .catch(function (e) { by('copystate').textContent = 'Blocked: ' + e.name; log.push('Clipboard write: FAIL (' + e.name + ')'); report(); });
+  });
+  report();
+})();
+</script>
+</body>
+</html>
