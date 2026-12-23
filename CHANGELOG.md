@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23: Folder upload, hosted libraries, local times, deleting items
+
+- **Upload HTML folder** in Site Pages brings a page's images and CSS files with it.  Images named only in `srcset`, image addresses set by JavaScript, and separate `.js` files don't work.
+- Correction: the 2026-12-09 image test set every address with JavaScript, so "SharePoint image addresses are blocked" was too broad.  A library image written directly in the HTML is still untested.
+- D3, the TopoJSON client, and world map data load when declared by name.  The host's published guidance says it ignores library versions and allows at most six entries.
+- Date-and-time columns arrive in local time.  Whether the site or the browser sets the time zone is still open.
+- Forms opened from a page have no Delete control; delete from the list instead.
+- Updated `AGENTS.md`, `docs/01-how-it-works.md`, `docs/02-what-works.md`, `docs/04-live-data-reference.md`, `docs/05-value-formats.md`, `docs/06-building-a-page.md`, `docs/07-testing-a-page.md`, `docs/08-open-questions.md`, and `patterns/live-data-values.js`.
+
 ## 2026-12-12: Form links open in the same tab; Source parameter
 
 - Correction from testing: from a page set as a site's home page, links to list forms with `target="_blank"` opened in the same tab, replacing the page.  This replaces the earlier note that SharePoint links open a new tab.  The native-form pattern now adds `Source=<page address>` so SharePoint returns to the page after save or cancel; confirmed in testing, where the modern list forms returned to the page.  Updated `docs/01-how-it-works.md`, `docs/02-what-works.md`, `docs/06-building-a-page.md`, `docs/08-open-questions.md`, and `templates/list-dashboard.html` (new `pageUrl` setting).

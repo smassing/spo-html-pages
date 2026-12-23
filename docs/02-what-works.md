@@ -8,7 +8,8 @@ This list records what was tested and where.  "Tested" means confirmed in the ma
 | --- | --- | --- |
 | Inline JavaScript, DOM (Document Object Model) changes, event handlers | Works | Tested, and in the lab |
 | CSS (Cascading Style Sheets) grid, SVG (Scalable Vector Graphics), canvas | Works | Tested, and in the lab |
-| Images from addresses (`<img src>` or CSS `url()` pointing at a SharePoint library, `download.aspx`, or SharePoint's own `/_layouts/15/images/`) | Blocked | Tested, 2026-12-09: the viewer's content security policy blocks them (`img-src` violation reported).  An `<img>` still fires `load` with a 56 by 56 placeholder, so check `naturalWidth` against the expected size instead of trusting the `load` event.  Full, site-relative, and `download.aspx` addresses all fail. |
+| Images and CSS files brought in with **Upload HTML folder** (Site Pages > Create or upload) | Works | Tested, 2026-12-22: PNG, JPG, and SVG images written in the HTML, images in subfolders, file names with spaces, CSS files (beside the page or in a subfolder), CSS background images, and links between the uploaded pages.  Images named only in `srcset`, images whose address is set by JavaScript, and separate `.js` files don't work.  See "Images and CSS files through a folder upload" in [06-building-a-page.md](06-building-a-page.md). |
+| Images whose address is set by JavaScript (`<img src>` or CSS `url()` pointing at a SharePoint library, `download.aspx`, or SharePoint's own `/_layouts/15/images/`) | Blocked | Tested, 2026-12-09: the viewer's content security policy blocks them (`img-src` violation reported).  That test set every address with JavaScript; a library image written directly in the HTML has not been tested.  An `<img>` still fires `load` with a 56 by 56 placeholder, so check `naturalWidth` against the expected size instead of trusting the `load` event.  Full, site-relative, and `download.aspx` addresses all fail. |
 | Images built into the page (inline SVG, `data:` addresses for SVG and PNG, `blob:` addresses, CSS `url()` with a `data:` address) | Works | Tested, 2026-12-09.  To show pictures such as icons or diagrams, deliver their SVG text or base64 data through a data source (for example, an assets workbook) and draw them in the page.  Tested, 2026-12-09: confirmed in a working page, with pictures shown as `data:` SVG images and shapes drawn as inline SVG from text in a workbook. |
 | Native `<dialog>` element | Works | Tested, and in the lab |
 | Opening SharePoint links in a new tab | Not reliable: may open in the same tab | Tested, 2026-12-12, from a page set as a site's home page: links to list forms (`NewForm.aspx`, `EditForm.aspx`, `DispForm.aspx`) with `target="_blank"` opened in the **same tab**, replacing the page.  Earlier notes from both tenants said SharePoint links opened a new tab; the conditions (site home page or a regular page, browser) haven't been compared.  Plan for the same tab, and add a `Source` parameter so SharePoint returns to the page after a save or cancel (see "Native form links" in [06-building-a-page.md](06-building-a-page.md)).  Confirmed the same day: with `Source` set to the site address, the modern list forms returned to the page afterward, and the page loaded fresh data. |
@@ -35,8 +36,13 @@ This list records what was tested and where.  "Tested" means confirmed in the ma
 | Chart.js | 2.9.4 | Works (both tenants) |
 | React and ReactDOM | 17.0.1 | Works (both tenants) |
 | Mermaid | 11.15.0 | Works (both tenants) |
+| D3 (`d3`) | 7.9.0, per the host's guidance; `d3.version` reads as unknown | Works (tested 2026-12-18): an interactive world map with drag, zoom, and transitions |
+| TopoJSON client (`topojson-client`) | 3.1.0, per the host's guidance | Works (tested 2026-12-18) |
+| World map data (`world-countries-110m`) | world-atlas 2.0.2, per the host's guidance | Works (tested 2026-12-18): 177 country shapes with names, 174 of them with an ISO numeric ID |
 
-Other libraries and versions depend on the host's current allowlist.  Check the published reference before using one.
+Declare libraries by name only, for example `["d3", "topojson-client", "world-countries-110m"]`.  The host's published guidance (December 2026) says it ignores any version you give, supplies the one it currently supports, and allows at most six entries.  The versions shown for Chart.js, React, and Mermaid are the ones that loaded in early December 2026 and may have changed since.
+
+The guidance also lists Three.js, Babylon.js, U.S. county map data, GSAP, Lucide, Floating UI, and Fluent UI, which were not tested here.  Check the host's current list at `https://<tenant>.sharepoint.com/_html` before using one.
 
 ## Live data
 
@@ -72,6 +78,7 @@ Other libraries and versions depend on the host's current allowlist.  Check the 
 | --- | --- | --- |
 | Links to native view and edit forms by item ID | Works | Tested (links) and lab (edit, save, refresh) |
 | Refresh message after a native edit | Works | Lab.  Not yet repeated in the main test tenant. |
+| Deleting an item through a form link | Not available | Tested, 2026-12-14: the form opened from the page has no Delete control.  Link to the list instead, where the user selects the item and chooses Delete. |
 | New-item form link | Opens | Creating an item from it was not separately checked |
 | Pre-filling new-item fields from the URL (address) | Failed | Lab.  Don't rely on it. |
 

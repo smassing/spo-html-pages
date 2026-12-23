@@ -111,10 +111,10 @@ A CSV parser that handles quotes and line endings is in [06-building-a-page.md](
 
 ## Libraries block
 
-To use an approved script library, list it with its version:
+To use an approved script library, list it by name, without a version:
 
 ```html
-<script type="application/json" class="ka-lib-manifest">["chart.js@2.9.4", "react@17.0.1", "mermaid@11.15.0"]</script>
+<script type="application/json" class="ka-lib-manifest">["chart.js", "react", "mermaid"]</script>
 ```
 
-The host loads them before your script.  These three versions are proven; others depend on the host's current allowlist.
+The host loads them before your script.  Its published guidance says it ignores version numbers and allows at most six entries, so list only what the page uses.  Loading by name only was tested with D3 and the map libraries; Chart.js, React, and Mermaid were tested with a version in the entry.  Because the host picks the version, a page can meet a newer one than it was written for; check charts and diagrams again after a host change.  See [02-what-works.md](02-what-works.md) for the tested libraries.

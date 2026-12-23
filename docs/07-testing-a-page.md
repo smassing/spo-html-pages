@@ -40,6 +40,6 @@ The reports are in a text box.  Select the text and press Ctrl+C, because copy b
 | Wrong or empty columns | Internal names in `select`; compare with the inspector output |
 | Workbook missing | Drive and item IDs, `fileName` extension, and access |
 | Sheet not found | Read the sheet names from the content; hidden sheets are included |
-| Chart or diagram missing | Library block entry and version |
+| Chart or diagram missing | The library's name in the block, no more than six entries, and whether the host now supplies a newer version |
 | Edit does not show | Refresh clicked less than 5 seconds after the last one, or the save failed in SharePoint |
 | Copy button fails | Expected.  Use a selectable text box. |

@@ -15,7 +15,7 @@ Opening the file straight from your disk does not run it the way the viewer does
 
 These rules come from the sandbox, the host contract, and the tests.
 
-- One file: inline CSS (Cascading Style Sheets) and JavaScript, the data source block, and the optional library block.  No external scripts, fonts, or images.  Images must be built into the page (inline SVG or `data:` addresses); SharePoint image addresses are blocked.
+- One file: inline CSS (Cascading Style Sheets) and JavaScript, the data source block, and the optional library block.  No external scripts or fonts.  Images can be built into the page (inline SVG or `data:` addresses) or brought in with **Upload HTML folder**, which also accepts CSS files.  Write those images in the HTML or CSS; addresses set by JavaScript are blocked.
 - Insert data with `textContent` or `createElement`.  Never put data into `innerHTML`, and never `eval` it.  Rich text from a list is shown as plain text.
 - Use internal field names everywhere.
 - Treat every value as a string and convert it with the helpers in [../patterns/live-data-values.js](../patterns/live-data-values.js).
@@ -83,6 +83,16 @@ Add the hidden `FileRef` field to `select`.  It holds the file's server-relative
 ```js
 a.href = 'https://TENANT.sharepoint.com' + encodeURI(o.FileRef);
 ```
+
+### Images and CSS files through a folder upload
+
+A page doesn't have to carry its images inside the HTML.  In the Site Pages library, choose **Create or upload** > **Upload HTML folder** and pick a folder that holds the page, its images, and its CSS files (tested 2026-12-22).
+
+- **What works:** PNG, JPG, and SVG images written in the HTML, CSS files, CSS background images, subfolders, file names with spaces, and links between pages in the folder.
+- **What doesn't:** images named only in `srcset`, images whose address is set by JavaScript, and separate `.js` files.  Keep JavaScript inline, and give every image a plain `src`.
+- **Where the files go:** Site Pages lists only the HTML pages.  The images and CSS files go to the **Site Assets** library, in a folder named for the page, with a code added to each file name.  Keep your original folder as the master copy.
+
+When the page opens, the viewer appears to swap in its own copies of the images it finds in the HTML and CSS, which would explain why addresses added later by JavaScript fail.
 
 ### Refresh button
 

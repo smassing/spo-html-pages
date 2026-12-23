@@ -4,7 +4,7 @@ The SharePoint Online HTML viewer opens an uploaded HTML (HyperText Markup Langu
 
 ## The pieces
 
-- **Your page.**  One UTF-8 file with inline CSS (Cascading Style Sheets) and JavaScript.  No build step and no external files.
+- **Your page.**  One UTF-8 file with inline CSS (Cascading Style Sheets) and JavaScript.  No build step.  Images and CSS files can come along through a folder upload; see [06-building-a-page.md](06-building-a-page.md).
 - **The data source list.**  A JSON (JavaScript Object Notation) block in the page head that names each list, library, or file to load.  See [04-live-data-reference.md](04-live-data-reference.md).
 - **The library list.**  An optional JSON block naming approved script libraries, such as Chart.js, React, and Mermaid, which the host loads for you.
 - **The results.**  `window.__LD_RESULTS__`, keyed by each source's `spItemUrl`.
@@ -48,6 +48,8 @@ window.parent.postMessage({ type: 'ka-html-viewer-refresh' }, '*');
 ```
 
 That is the only host message known to work.  The host accepts at most one refresh every 5 seconds.  Don't invent other message types.
+
+The form opened this way has no Delete control, so link to the list itself for deleting: the user selects the item there and chooses Delete.
 
 New items work the same way through `NewForm.aspx`.  Pre-filling new-item fields through the URL (address) did not work in testing, so a related item's parent must be chosen by hand in the form.  Libraries use `Upload.aspx` for new items, and the Resource Inspector reports the correct form addresses for each list.
 

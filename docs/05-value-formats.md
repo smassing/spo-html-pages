@@ -24,7 +24,7 @@ Things to design around:
 - Person fields carry no email address or ID.  A page can show who created an item, but it can't link to the person or reliably match them across lists.
 - A page that looks for ISO dates (`YYYY-MM-DD`) in a text column finds none in the viewer, because the text has been reformatted.  In testing this blanked every date from a news feed in a page that worked in local testing, where the raw ISO text was used.  Parse both forms (see `SpValue.isoText` below), and read the result as UTC.
 - Dates follow the site's regional settings.  A site set to another locale may send another format, so check before reusing a parser.
-- The time zone of date-and-time strings is not confirmed.  Before doing date arithmetic, compare one item's Modified time on your page with what SharePoint shows.
+- Date-and-time columns, such as Modified, arrive in local time (tested 2026-12-13).  The site and the browser were set to the same time zone, so it isn't known which of the two decides.  Treat these values as local, unlike reformatted ISO text, which is UTC.  Before doing date arithmetic, compare one item's Modified time on your page with what SharePoint shows, especially if readers are in other time zones.
 - Numbers of 1,000 or more were not observed.  The helper below strips commas in case they appear.
 - Lookups carry no ID.  `RegionId` and the expand form `Region/Title` are accepted in `select` but arrive empty for every row, with no error or warning.  Join lists on the display text instead: keep the target column's values unique and free of semicolons.  To read another column of the target, add it as an additional field on the lookup (the inspector lists it with its internal name) and select that.
 - An empty lookup arrives as an empty string.

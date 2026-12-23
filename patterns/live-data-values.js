@@ -7,7 +7,7 @@
     Choice        the choice label
     Multi-choice  labels joined by "; "
     Date only     "M/D/YYYY"
-    Date and time "M/D/YYYY h:mm AM" (site regional format; time zone not confirmed)
+    Date and time "M/D/YYYY h:mm AM" (site regional format; local time, 2026-12-13)
     ISO text      a text column that held ISO date text: "M/D/YYYY HH:mm:ss", 24-hour, still UTC (2026-12-10/11)
     Number        plain digits (thousands separators above 999 not yet observed)
     Attachments   "0" | "1"
